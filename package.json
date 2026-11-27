@@ -1,0 +1,20 @@
+{
+  "name": "t3-vaultguard-agent",
+  "version": "1.0.0",
+  "description": "T3 VaultGuard Agent — Privacy-preserving enterprise AI agent powered by Terminal 3 (@terminal3/t3n-sdk) verifiable DIDs & encrypted data access for DoraHacks Terminal 3 Build+Scale Micro Grant.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "tsx --test tests/agent.test.ts",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.44.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

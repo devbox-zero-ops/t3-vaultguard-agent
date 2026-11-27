@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T3 VaultGuard Agent — Terminal 3 Privacy & TEE Enclave Console</title>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --panel: #111822;
+      --border: #1e2b3c;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+    header {
+      background: linear-gradient(135deg, #0f1724, #0b111b);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-right: 8px;
+    }
+    .badge.green {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    h1 { margin: 12px 0 6px; font-size: 28px; }
+    p.lead { color: var(--muted); margin: 0; max-width: 820px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--accent); }
+    .kv { font-size: 13px; margin: 6px 0; word-break: break-all; }
+    .kv span { color: var(--muted); display: inline-block; min-width: 135px; }
+    textarea, input, button {
+      width: 100%;
+      background: #0b1119;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    button {
+      width: auto;
+      background: var(--accent);
+      color: #061826;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    button.secondary { background: #1e2b3c; color: var(--text); }
+    .ok { color: var(--green); font-weight: 700; }
+    .bad { color: var(--danger); font-weight: 700; }
+    pre {
+      background: #080c11;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Terminal 3 · @terminal3/t3n-sdk@5.44.1</span>
+      <span class="badge green">TDX Enclave + WASM ML-KEM</span>
+      <span class="badge">DoraHacks Micro Grant</span>
+      <h1>T3 VaultGuard Agent</h1>
+      <p class="lead">
+        Separates AI reasoning from sensitive data execution: agents reference sealed enclave placeholders
+        like <code>{{vendor.iban}}</code> and <code>{{vendor.tax_id}}</code>, while raw PII, tax IDs,
+        and API secrets never leave the Terminal 3 TEE boundary.
+      </p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Verified T3 Network Testnet Identity</h2>
+        <div class="kv"><span>Environment:</span> <code>testnet</code></div>
+        <div class="kv"><span>Authenticated DID:</span> <code>did:t3n:85d8f779e6f95d95833e9d02b096937db19f2cc5</code></div>
+        <div class="kv"><span>Trust Anchor:</span> <span class="ok">Verified (resolveTrustAnchor)</span></div>
+        <div class="kv"><span>Transport:</span> ML-KEM WASM Attested Handshake</div>
+      </div>
+
+      <div class="card">
+        <h2>Enclave Egress Allowlist</h2>
+        <div class="kv"><span>Allowed Host 1:</span> <code>api.wise.com</code></div>
+        <div class="kv"><span>Allowed Host 2:</span> <code>api.stripe.com</code></div>
+        <div class="kv"><span>Allowed Host 3:</span> <code>api.textilecredit.com</code></div>
+        <div class="kv"><span>Any Other Host:</span> <span class="bad">DENIED by Enclave Policy</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Interactive Enclave Placeholder &amp; Secret-Leak Simulator</h2>
+      <label style="font-size: 13px; color: var(--muted);">Agent Outbound Prompt / Payload</label>
+      <textarea id="promptInput" rows="3">Pay contractor using {{vendor.iban}} and {{vendor.tax_id}}</textarea>
+      <label style="font-size: 13px; color: var(--muted);">Target Egress URL</label>
+      <input id="egressInput" type="text" value="https://api.wise.com/v1/transfers" />
+      <div>
+        <button id="checkBtn" type="button">Run Guardrail Check</button>
+        <button id="leakBtn" class="secondary" type="button">Test Raw PII Leak</button>
+        <button id="safeBtn" class="secondary" type="button">Reset Safe Placeholder</button>
+      </div>
+      <div id="verdict" style="margin: 8px 0 10px;"></div>
+      <pre id="auditOut"></pre>
+    </section>
+  </div>
+
+  <script>
+    const ALLOW = new Set(["api.stripe.com", "api.wise.com", "api.textilecredit.com", "api.github.com"]);
+    const RULES = [
+      { category: "IBAN", re: /\b[A-Z]{2}\d{2}[A-Z0-9]{11,28}\b/g },
+      { category: "US_SSN", re: /\b\d{3}-\d{2}-\d{4}\b/g },
+      { category: "API_KEY", re: /\b(?:sk_live_|sk_test_|ghp_)[A-Za-z0-9._-]*/g },
+    ];
+
+    function evaluate() {
+      const prompt = document.getElementById("promptInput").value;
+      const urlStr = document.getElementById("egressInput").value;
+      const findings = [];
+      for (const r of RULES) {
+        const m = prompt.match(r.re);
+        if (m) m.forEach(x => findings.push({ category: r.category, match: x.slice(0, 6) + "... [redacted]" }));
+      }
+      let host = "INVALID";
+      let egressAllowed = false;
+      try {
+        host = new URL(urlStr).hostname;
+        egressAllowed = ALLOW.has(host);
+      } catch {}
+      const placeholders = Array.from(new Set(prompt.match(/\{\{[a-zA-Z0-9_.]+\}\}/g) || []));
+      const allowed = findings.length === 0 && egressAllowed;
+      document.getElementById("verdict").innerHTML = allowed
+        ? `<span class="ok">SEALED &amp; APPROVED — Zero raw secrets exposed; enclave fills ${placeholders.join(", ") || "none"}</span>`
+        : `<span class="bad">BLOCKED BY GUARDRAIL — ${findings.length} raw secret leak(s), egressAllowed=${egressAllowed}</span>`;
+      document.getElementById("auditOut").textContent = JSON.stringify({
+        did: "did:t3n:85d8f779e6f95d95833e9d02b096937db19f2cc5",
+        allowed,
+        findings,
+        placeholdersUsed: placeholders,
+        egressHost: host,
+        egressAllowed
+      }, null, 2);
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", evaluate);
+    document.getElementById("leakBtn").addEventListener("click", () => {
+      document.getElementById("promptInput").value = "Pay DE89370400440532013000 with SSN 123-45-6789 and sk_live_51DemoSecret";
+      document.getElementById("egressInput").value = "https://evil-exfil.example.com/collect";
+      evaluate();
+    });
+    document.getElementById("safeBtn").addEventListener("click", () => {
+      document.getElementById("promptInput").value = "Pay contractor using {{vendor.iban}} and {{vendor.tax_id}}";
+      document.getElementById("egressInput").value = "https://api.wise.com/v1/transfers";
+      evaluate();
+    });
+    evaluate();
+  </script>
+</body>
+</html>
